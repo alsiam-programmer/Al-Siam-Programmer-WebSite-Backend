@@ -58,3 +58,16 @@ Production cookies use `SameSite=None; Secure` to permit cross-origin API
 requests with credentials. Browsers may still block cookies for cross-site
 deployments; prefer same-site frontend/backend hosts or a same-origin API proxy
 when possible.
+
+On Render, configure the start command as `npm start` (or leave the default
+start command from `package.json`) and set `MONGODB_URI`, `GOOGLE_CLIENT_ID`,
+`JWT_SECRET`, and `FRONTEND_URL` in the service's environment settings. The
+server binds Render's `PORT` before connecting to MongoDB, retries failed
+database connections, and returns HTTP 503 from authentication endpoints until
+the database is available. Use `/healthz` as the Render liveness health-check
+path and `/readyz` for a readiness check.
+
+If MongoDB Atlas reports `ReplicaSetNoPrimary` or times out in Render, allow
+Render's outbound IP addresses in the Atlas project's **Network Access** list.
+Use the outbound IP ranges shown for the Render service/region, or a static
+outbound IP if configured; avoid opening Atlas access to all IPs for production.

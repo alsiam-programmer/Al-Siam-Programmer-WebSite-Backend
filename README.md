@@ -1,0 +1,60 @@
+# Auth server
+
+Run the backend and frontend in separate terminals. First configure this
+server's `.env`, then start the backend:
+
+```bash
+npm install
+npm run dev
+```
+
+Configure `MONGODB_URI`, a random `JWT_SECRET` of at least 32 characters,
+`GOOGLE_CLIENT_ID`, and `FRONTEND_URL` in `.env`. `GOOGLE_CLIENT_ID` must match
+the frontend's public client ID. `FRONTEND_URL` accepts a comma-separated list
+of exact origins; do not include paths.
+
+In another terminal, start the frontend from `my-app`:
+
+```bash
+npm run dev
+```
+
+The frontend environment should set `NEXT_PUBLIC_API_URL=http://localhost:5000`
+and `NEXT_PUBLIC_GOOGLE_CLIENT_ID` to the Google OAuth web client ID. Add
+`http://localhost:3000` as an authorized JavaScript origin for that client in
+Google Cloud Console.
+
+For production, set `NEXT_PUBLIC_API_URL` to the HTTPS backend URL, set
+`FRONTEND_URL` to the exact HTTPS frontend origin(s), and add each frontend
+origin to the OAuth client's authorized JavaScript origins. Use the same OAuth
+web client ID on the frontend and backend. Do not put the client secret in
+either application's frontend environment. `COOKIE_DOMAIN` is optional; set it
+to a parent domain only when the frontend and backend need to share a cookie
+across its subdomains. Leave it unset for localhost.
+
+`POST /api/auth/google` accepts the Google Identity Services credential used by
+the frontend. It verifies the credential, creates the user if they do not
+already exist, and sets an HTTP-only `token` cookie.
+
+`GET /api/auth/session` validates that cookie and returns the signed-in user;
+unauthenticated or expired sessions return HTTP 200 with
+`{ "authenticated": false }`, clearing an invalid cookie when present.
+`POST /api/auth/logout` revokes the current JWT session and clears the cookie.
+Sessions are stored separately from user records and expire after seven days;
+existing user records and their schema are unchanged.
+
+The homepage checks `/api/auth/session` before loading GIS. If that check
+temporarily fails, it keeps public browsing available and does not prompt until
+the next homepage visit. Other public routes do not load One Tap.
+
+GIS now uses browser-mediated FedCM behavior for One Tap. The
+`use_fedcm_for_prompt` JavaScript option is deprecated and ignored, so the app
+does not set it. Chrome users must allow third-party sign-in prompts for the
+site and be signed in to Google for One Tap to appear. If the browser blocks
+FedCM or the user dismisses the prompt, the application cannot override that
+choice; enable it from Chrome's site controls or **Settings > Privacy and
+security > Site settings > Additional content settings > Third-party sign-in**.
+Production cookies use `SameSite=None; Secure` to permit cross-origin API
+requests with credentials. Browsers may still block cookies for cross-site
+deployments; prefer same-site frontend/backend hosts or a same-origin API proxy
+when possible.

@@ -12,6 +12,8 @@ Configure `MONGODB_URI`, a random `JWT_SECRET` of at least 32 characters,
 `GOOGLE_CLIENT_ID`, and `FRONTEND_URL` in `.env`. `GOOGLE_CLIENT_ID` must match
 the frontend's public client ID. `FRONTEND_URL` accepts a comma-separated list
 of exact origins; do not include paths.
+The deployed Vercel origin
+`https://al-siam-programmer-web-site.vercel.app` is also allowlisted explicitly.
 
 In another terminal, start the frontend from `my-app`:
 

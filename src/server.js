@@ -9,12 +9,13 @@ import authRoutes from "./routes/auth.routes.js";
 const app = express();
 const port = Number(process.env.PORT) || 5000;
 const databaseRetryDelayMs = 5000;
-const allowedFrontendOrigins = new Set(
-  (process.env.FRONTEND_URL || "")
+const allowedFrontendOrigins = new Set([
+  "https://al-siam-programmer-web-site.vercel.app",
+  ...(process.env.FRONTEND_URL || "")
     .split(",")
     .map((origin) => origin.trim())
-    .filter(Boolean)
-);
+    .filter(Boolean),
+]);
 
 if (!process.env.GOOGLE_CLIENT_ID) {
   throw new Error("Set GOOGLE_CLIENT_ID in server-app/.env");

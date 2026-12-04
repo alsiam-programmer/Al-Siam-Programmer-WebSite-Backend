@@ -44,13 +44,16 @@ app.set("trust proxy", 1);
 app.set("trust proxy", 1);
 
 app.use((req, res, next) => {
+  const forwardedFor = req.get("x-forwarded-for");
+
+  const forwardedIps = forwardedFor
+    ? forwardedFor.split(",").map((ip) => ip.trim())
+    : [];
+
   console.log({
-    ip: req.ip,
-    ips: req.ips,
-    method: req.method,
-    url: req.originalUrl,
-    remoteAddress: req.socket.remoteAddress,
-    forwardedFor: req.get("x-forwarded-for"),
+    clientIpCandidate: forwardedIps[0] || null,
+    expressIp: req.ip,
+    proxyChain: forwardedIps,
   });
 
   next();

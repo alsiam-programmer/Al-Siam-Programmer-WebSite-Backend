@@ -103,8 +103,6 @@ async function reserveEmailSlot(ipAddress) {
 export async function emailRateLimit(req, res, next) {
   const ipAddress = normalizeIpAddress(req.ip);
 
-  console.log("Client IP address:", ipAddress);
-
   if (!ipAddress) {
     return res.status(400).json({
       success: false,
@@ -114,7 +112,6 @@ export async function emailRateLimit(req, res, next) {
 
   try {
     const allowed = await reserveEmailSlot(ipAddress);
-
     if (!allowed) {
       return res.status(429).json({
         success: false,

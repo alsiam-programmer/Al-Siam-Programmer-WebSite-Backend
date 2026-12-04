@@ -1,4 +1,5 @@
 export async function mail(req, res, next) {
+  
   try {
     const { name, email, message } = req.body ?? {};
      if (
@@ -45,6 +46,7 @@ export async function mail(req, res, next) {
       redirect: "follow",
     });
 
+    
     const contentType = response.headers.get("content-type") || "";
     let result;
 

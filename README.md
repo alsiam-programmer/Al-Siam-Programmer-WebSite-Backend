@@ -12,6 +12,13 @@ Configure `MONGODB_URI`, a random `JWT_SECRET` of at least 32 characters,
 `GOOGLE_CLIENT_ID`, and `FRONTEND_URL` in `.env`. `GOOGLE_CLIENT_ID` must match
 the frontend's public client ID. `FRONTEND_URL` accepts a comma-separated list
 of exact origins; do not include paths.
+Set `MAIL_SCRIPT_URL` to the mail forwarding endpoint used by `POST /api/mail`.
+`POST /api/mail` allows at most 10 requests from an IP in its first 30-minute
+window. The MongoDB-backed limiter atomically tracks requests, logically resets
+expired windows, and uses a TTL index only for background cleanup.
+`TRUST_PROXY_HOPS` defaults to `0`. Set it to the exact number of trusted
+reverse-proxy hops in front of this server (for example, `1` for one trusted
+proxy); do not enable blanket proxy trust when accepting forwarded client IPs.
 The deployed Vercel origin
 `https://al-siam-programmer-web-site.vercel.app` is also allowlisted explicitly.
 

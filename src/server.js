@@ -6,7 +6,6 @@ import mongoose from "mongoose";
 import { connectDatabase } from "./config/database.js";
 import authRoutes from "./routes/auth.routes.js";
 import mailRoutes from "./routes/mail.routes.js";
-
 const app = express();
 const port = Number(process.env.PORT) || 5000;
 const databaseRetryDelayMs = 5000;
@@ -40,25 +39,6 @@ app.use(
 app.use(express.json({ limit: "10kb" }));
 app.use(cookieParser());
 
-app.set("trust proxy", 1);
-
-
-app.use((req, res, next) => {
-  const forwardedFor = req.get("x-forwarded-for");
-
-  const forwardedIps = forwardedFor
-    ? forwardedFor.split(",").map((ip) => ip.trim())
-    : [];
-
-  console.log({
-    clientIpCandidate: forwardedIps[0] || null,
-    expressIp: req.ip,
-    proxyChain: forwardedIps,
-  });
-
-  next();
-});
-
 app.get("/healthz", (req, res) => {
   return res.status(200).json({ status: "ok" });
 });
@@ -83,7 +63,6 @@ app.use("/api/auth", (req, res, next) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/mail", mailRoutes);
-
 
 app.use((error, req, res, next) => {
   console.error(error);

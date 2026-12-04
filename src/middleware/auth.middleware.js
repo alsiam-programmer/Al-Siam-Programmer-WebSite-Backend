@@ -79,7 +79,12 @@ export async function requireAuth(req, res, next) {
     const authenticatedSession = await resolveSession(req, res);
 
     if (!authenticatedSession) {
-      return res.status(401).json({ authenticated: false });
+      return res.status(401).json({
+        success: false,
+        authenticated: false,
+        code: "AUTH_REQUIRED",
+        message: "A valid Google sign-in session is required",
+      });
     }
 
     attachSession(req, authenticatedSession);

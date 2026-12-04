@@ -8,14 +8,30 @@ npm install
 npm run dev
 ```
 
+## Isolated backend tests
+
+Run the automated tests from `server-app`:
+
+```bash
+npm test
+```
+
+These tests use Node's built-in test runner and do not connect to MongoDB,
+Google, or the real mail service. They verify missing/forged session rejection,
+per-session rate-limit behavior, and that mail delivery uses the verified
+session email rather than a client-supplied email.
+
 Configure `MONGODB_URI`, a random `JWT_SECRET` of at least 32 characters,
 `GOOGLE_CLIENT_ID`, and `FRONTEND_URL` in `.env`. `GOOGLE_CLIENT_ID` must match
 the frontend's public client ID. `FRONTEND_URL` accepts a comma-separated list
 of exact origins; do not include paths.
 Set `MAIL_SCRIPT_URL` to the mail forwarding endpoint used by `POST /api/mail`.
-`POST /api/mail` allows at most 10 requests from an IP in its first 30-minute
-window. The MongoDB-backed limiter atomically tracks requests, logically resets
-expired windows, and uses a TTL index only for background cleanup.
+`POST /api/mail` requires a valid Google sign-in session and allows at most 5
+emails per session in a 30-minute window using `express-rate-limit`. The
+limiter's built-in in-memory store resets when the process restarts and is not
+shared between server instances; configure a shared store if deploying multiple
+instances or if limits must persist across restarts. The sender email always
+comes from the verified server-side Google session, not the request body.
 `TRUST_PROXY_HOPS` defaults to `0`. Set it to the exact number of trusted
 reverse-proxy hops in front of this server (for example, `1` for one trusted
 proxy); do not enable blanket proxy trust when accepting forwarded client IPs.
@@ -52,9 +68,11 @@ unauthenticated or expired sessions return HTTP 200 with
 Sessions are stored separately from user records and expire after seven days;
 existing user records and their schema are unchanged.
 
-The homepage checks `/api/auth/session` before loading GIS. If that check
-temporarily fails, it keeps public browsing available and does not prompt until
-the next homepage visit. Other public routes do not load One Tap.
+The root layout loads Google Identity Services and checks
+`/api/auth/session`. The contact form requests a Google sign-in when an
+unauthenticated visitor focuses the email field or submits the form. It displays
+the verified account email as read-only and the backend rejects missing,
+invalid, or expired sessions before sending mail.
 
 GIS now uses browser-mediated FedCM behavior for One Tap. The
 `use_fedcm_for_prompt` JavaScript option is deprecated and ignored, so the app

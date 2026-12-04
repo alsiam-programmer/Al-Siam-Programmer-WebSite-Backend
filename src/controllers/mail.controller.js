@@ -1,25 +1,18 @@
 export async function mail(req, res, next) {
-  
   try {
-    const { name, email, message } = req.body ?? {};
-     if (
+    const { name, message } = req.body ?? {};
+    const email = req.authenticatedUser?.email;
+
+    if (
       typeof name !== "string" ||
-      typeof email !== "string" ||
       typeof message !== "string" ||
+      typeof email !== "string" ||
       !name.trim() ||
-      !email.trim() ||
       !message.trim()
     ) {
       return res.status(400).json({
         success: false,
         message: "Missing required fields",
-      });
-    }
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid email address",
       });
     }
 
@@ -40,13 +33,12 @@ export async function mail(req, res, next) {
       },
       body: JSON.stringify({
         name: name.trim(),
-        email: email.trim(),
+        email,
         message: message.trim(),
       }),
       redirect: "follow",
     });
 
-    
     const contentType = response.headers.get("content-type") || "";
     let result;
 

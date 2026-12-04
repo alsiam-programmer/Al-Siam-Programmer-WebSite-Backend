@@ -1,7 +1,7 @@
 import { isIP } from "node:net";
 import EmailRateLimit from "../models/EmailRateLimit.js";
 
-const maxEmails = 50;
+const maxEmails = 5;
 const windowDurationMs = 30 * 60 * 1000;
 const maxReservationAttempts = 5;
 
@@ -102,6 +102,8 @@ async function reserveEmailSlot(ipAddress) {
 
 export async function emailRateLimit(req, res, next) {
   const ipAddress = normalizeIpAddress(req.ip);
+
+  console.log("Client IP address:", ipAddress);
 
   if (!ipAddress) {
     return res.status(400).json({

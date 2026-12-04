@@ -40,6 +40,18 @@ app.use(
 app.use(express.json({ limit: "10kb" }));
 app.use(cookieParser());
 
+app.use((req, res, next) => {
+  console.log({
+    ip: req.ip,
+    ips: req.ips,
+    method: req.method,
+    url: req.originalUrl,
+    remoteAddress: req.socket.remoteAddress,
+    forwardedFor: req.headers["x-forwarded-for"],
+  });
+  next();
+})
+
 app.get("/healthz", (req, res) => {
   return res.status(200).json({ status: "ok" });
 });

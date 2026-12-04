@@ -10,26 +10,12 @@ import mailRoutes from "./routes/mail.routes.js";
 const app = express();
 const port = Number(process.env.PORT) || 5000;
 const databaseRetryDelayMs = 5000;
-const trustProxyHopsValue = process.env.TRUST_PROXY_HOPS || "0";
 const allowedFrontendOrigins = new Set([
-  "https://al-siam-programmer-web-site.vercel.app",
   ...(process.env.FRONTEND_URL || "")
     .split(",")
     .map((origin) => origin.trim())
     .filter(Boolean),
 ]);
-
-if (!/^\d+$/.test(trustProxyHopsValue)) {
-  throw new Error("TRUST_PROXY_HOPS must be a non-negative integer");
-}
-
-const trustProxyHops = Number(trustProxyHopsValue);
-
-if (!Number.isSafeInteger(trustProxyHops)) {
-  throw new Error("TRUST_PROXY_HOPS must be a non-negative integer");
-}
-
-app.set("trust proxy", trustProxyHops);
 
 if (!process.env.GOOGLE_CLIENT_ID) {
   throw new Error("Set GOOGLE_CLIENT_ID in server-app/.env");
@@ -78,6 +64,7 @@ app.use("/api/auth", (req, res, next) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/mail", mailRoutes);
+
 
 app.use((error, req, res, next) => {
   console.error(error);

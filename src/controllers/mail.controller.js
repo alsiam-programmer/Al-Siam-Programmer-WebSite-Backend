@@ -1,7 +1,7 @@
 export async function mail(req, res, next) {
   try {
     const { name, email, message } = req.body ?? {};
-
+    console.log("Received mail request:", { name, email, message });
     if (
       typeof name !== "string" ||
       typeof email !== "string" ||

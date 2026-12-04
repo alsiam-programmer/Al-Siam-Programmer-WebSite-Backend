@@ -41,7 +41,6 @@ app.use(express.json({ limit: "10kb" }));
 app.use(cookieParser());
 app.set("trust proxy", 1);
 
-app.set("trust proxy", 1);
 
 app.use((req, res, next) => {
   const forwardedFor = req.get("x-forwarded-for");
